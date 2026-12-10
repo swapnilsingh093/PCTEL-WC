@@ -1,0 +1,250 @@
+#main-footer {
+    background-color: #666
+}
+
+#main-footer a {
+    text-decoration: none
+}
+
+#main-footer a:hover {
+    color: #ccc
+}
+
+#main-footer .container {
+    display: flex
+}
+
+#main-footer .logo-copyright {
+    display: flex;
+    font-size: 15px;
+    line-height: 15px;
+    color: #fff
+}
+
+#main-footer .logo-copyright img {
+    width: 135px;
+    height: 49px
+}
+
+#main-footer nav a {
+    font-size: 16px;
+    line-height: 16px;
+    color: #fff
+}
+
+@media screen and (min-width: 950px) {
+    #main-footer {
+        padding-top:50px;
+        padding-bottom: 50px
+    }
+
+    #main-footer .container {
+        align-items: center;
+        justify-content: space-between
+    }
+
+    #main-footer .logo-copyright {
+        align-items: center
+    }
+
+    #main-footer .logo {
+        margin-right: 30px;
+        margin-top: -10px
+    }
+
+    #main-footer nav ul {
+        display: flex
+    }
+
+    #main-footer nav li:not(:first-child) {
+        margin-left: 20px
+    }
+}
+
+@media screen and (max-width: 949px) {
+    #main-footer {
+        text-align:center;
+        padding-top: 75px;
+        padding-bottom: 50px
+    }
+
+    #main-footer .container {
+        flex-direction: column
+    }
+
+    #main-footer .logo-copyright {
+        order: 1;
+        flex-direction: column
+    }
+
+    #main-footer .logo-copyright .logo {
+        margin-bottom: 10px
+    }
+
+    #main-footer .logo-copyright .copyright {
+        margin-bottom: 40px;
+        order: 1
+    }
+
+    #main-footer .logo-copyright img {
+        margin: 0 auto
+    }
+
+    #main-footer nav {
+        order: 2;
+        margin-bottom: 40px
+    }
+
+    #main-footer nav li:not(:last-child) {
+        margin-bottom: 12px
+    }
+
+    #main-footer .social {
+        display: flex;
+        justify-content: center;
+        order: 3
+    }
+
+    #main-footer .social ul {
+        margin: 0 auto!important
+    }
+}
+
+#main-footer .social ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center
+}
+
+#main-footer .social li {
+    margin: 0 4px
+}
+
+#main-footer .social .label {
+    border: 0;
+    clip: rect(0,0,0,0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px
+}
+
+#main-footer .social a {
+    display: block;
+    position: relative;
+    width: 32px;
+    height: 32px
+}
+
+#main-footer .social a svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%,-50%);
+    transform: translate(-50%,-50%);
+    fill: #fff
+}
+
+#main-footer .social a:hover svg {
+    fill: #009cde
+}
+
+
+
+
+#prefooter {
+    background-color: #f8f8f8
+}
+
+#prefooter ul {
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+#prefooter a {
+    text-decoration: none
+}
+
+#prefooter a:hover {
+    color: #009cde
+}
+
+#prefooter nav>ul>li>a {
+    text-transform: uppercase
+}
+
+#prefooter nav>ul>li>a {
+    color: #00467f;
+    font-family: TradeGothic,sans-serif;
+    font-weight: 700
+}
+
+@media screen and (min-width: 768px) {
+    #prefooter {
+        padding-top:170px;
+        padding-bottom: 155px
+    }
+
+    #prefooter li {
+        font-size: 16px;
+        line-height: 18px
+    }
+
+    #prefooter nav>ul {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -15px
+    }
+
+    #prefooter nav>ul>li {
+        width: calc(20% - 30px);
+        margin: 0 15px
+    }
+
+    #prefooter nav>ul>li>ul {
+        margin-top: 25px
+    }
+
+    #prefooter nav>ul>li>ul>li {
+        margin-bottom: 12px
+    }
+
+    #prefooter nav>ul>li>a {
+        font-size: 16px;
+        text-transform: uppercase
+    }
+
+    #prefooter nav>ul>li>ul>li a {
+        color: #666;
+        font-size: 16px
+    }
+}
+
+@media screen and (max-width: 767px) {
+    #prefooter {
+        padding-top:40px;
+        padding-bottom: 40px
+    }
+
+    #prefooter ul {
+        text-align: center
+    }
+
+    #prefooter nav>ul>li {
+        margin-bottom: 21px
+    }
+
+    #prefooter nav>ul ul {
+        display: none
+    }
+
+    #prefooter li:last-child {
+        margin-bottom: 0
+    }
+}

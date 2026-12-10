@@ -1,0 +1,106 @@
+@media only screen and (max-width:1535px) {
+    nav#primary-navigation>ul>li>a{font-size:15px;}	
+    nav#primary-navigation>ul>li { margin-left: 15px; margin-right: 15px; }
+    }
+    
+    @media only screen and (max-width:1440px) {
+    .container{max-width:1120px;}
+    .navbar-outer .menu-navbar-main .navbar-nav ul li { margin: 0 15px; }
+    .breadcrumb-ptcel p {margin: 30px 0 0 0;}
+    
+    div#wp-prefooter section#prefooter { padding: 80px 0; }
+    }
+    
+    @media only screen and (max-width:1199px) {
+    div#main-header-utilities #header-search-trigger { margin: 0 10px 0 0; }
+    nav#primary-navigation>ul>li { margin-left: 8px; margin-right: 8px; }
+    nav#primary-navigation>ul>li>a{font-size:15px;}
+    .main-wrapper { margin: 60px 0 0 0; }
+    }
+    
+    @media only screen and (max-width:1023px) {
+    div#main-header-utilities #header-search-trigger { margin: 0; }
+    button#mobile-menu-trigger { background: var( --light-sky); border: none; }
+    button#mobile-menu-trigger::before, button#mobile-menu-trigger::after, button#mobile-menu-trigger span { background-color: #fff; }
+    button#mobile-menu-trigger span { left: 0; }
+    nav#social-navigation-mobile span.label { display: none; }
+    nav#primary-navigation>ul>li{margin:0;}
+    }
+    
+    @media only screen and (max-width:991px) {
+        .images-section .cable-images {
+            width: 100%;
+            float: left;
+            padding: 15px 5px 0 5px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .images-section .cable-connector {
+            width: 100%;
+            float: left;
+            padding: 0 0 20px 0;
+            text-align: center;
+        }
+        .images-section .cable-connector img{max-height: 90px; max-width: 100px;}
+        
+                
+
+
+    form#cableConfigForm .col-md-4 { width: 50%; }
+    .d-flex.lenth-div { gap: 10px; }
+    .d-flex.lenth-div>div { width: 50%; }
+    section.config-sec .d-flex.lenth-div input { width: 100%; max-width: 100%; }
+    section.config-sec .row { justify-content: center !important; row-gap: 30px; }
+    section.config-sec .last-sec { padding-top: 0; }
+    section.config-sec .row .last_config:last-child { justify-content: center; flex-wrap: wrap; }
+    section.config-sec .last-sec .price { width: 100%; justify-content:center; }
+    section.config-sec, div#wp-prefooter section#prefooter { padding: 60px 0; }
+    .main-wrapper { margin: 60px 0 0 0; }
+    footer#main-footer .logo-copyright .copyright { margin-bottom: 20px; }
+    .part-box span { font-size: 18px; }
+    .part-box p { padding: 10px; font-size: 16px; }
+    .thanks-acc-section { margin-bottom: 60px; margin-top: 60px; }
+    
+    .form-modal .modal-body .form-group input.form-control{    height: 45px;}
+    .form-modal .modal-header p { font-size: 18px; line-height: 25px; }
+    }
+    
+    @media only screen and (max-width:767px) {
+        .row.config-product-details .pro-details-cont {
+            flex-direction: column;
+        }
+        .images-section {
+            border: 1px solid #ddd;
+            max-width: 100%;
+        }
+    .form-modal .modal-dialog { max-width: 95%; }
+    div#exampleModalCenter .modal-content {padding: 30px 15px; margin: 60px 0 0 0; }
+    .form-modal .modal-header p { font-size: 15px; line-height: 18px; }
+    .thanks-acc-section .inner-thanks i.fa-solid.fa-circle-check { font-size: 60px; }
+    form#cableConfigForm .col-md-4 { width: 100%; }
+    section.config-sec { padding: 40px 0; }
+    section.config-sec h2 { margin-bottom: 20px; text-transform: uppercase; }
+    footer#main-footer, div#wp-prefooter section#prefooter {padding-top: 50px;padding-bottom: 50px; }
+    section#prefooter nav>ul>li { margin-bottom: 15px; }
+    section.config-sec .box { min-height: initial; }
+    h2 { font-size: 30px !important; line-height: 40px !important; }
+    section#prefooter nav>ul ul { display: block; }
+    section#prefooter nav>ul>li>ul>li a { color: #666; font-size: 14px; }
+    .pro-image, .pro-details-cont { width: 100%!important; }
+    .row.config-product-details { flex-wrap: wrap; margin:0;}
+    section.antenna-content { padding: 40px 0; }
+    .pro-details-cont { padding-top: 30px; }
+    .part-box { margin: 0 0 20px 0; }
+    .antenna-content h2 { margin: 0 0 15px 0; }
+    section.part-configuration{padding: 0 0 20px 0;}   
+    .cost-text h3 { font-size: 26px; line-height: 36px; margin: 0 0 5px 0; }
+    section.cnfig-total-cost { margin: 0 0 40px 0; }
+    .thanks-acc-section { margin-bottom: 40px; margin-top: 40px; }
+    }
+    
+    @media only screen and (max-width:599px) {
+    h2 { font-size: 26px !important; line-height: 36px !important; }
+    section.config-sec .box h3 { font-size: 20px; line-height: 20px; margin-bottom: 15px; }
+    .global-btn button i { margin: 0 0 0 10px; }
+    button#submitOrderBtn, .thanks-acc-section .inner-thanks a { font-size: 16px; height: 50px; line-height: 50px; padding: 0 20px; }
+    }
