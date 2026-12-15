@@ -27,13 +27,15 @@ class LogsController extends Controller
      */
     public function index()
     {
-        $order_details = OrderDetail::orderBy('created_at', 'desc')->paginate(10);
+        $order_details = OrderDetail::with(['configuration_summary', 'distributor'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
 
         return view('orders.index')->with(['order_details'=>$order_details]); 
     }
      public function detail(Request $request)
     {
-        $order_detail = OrderDetail::find($request->id);
+        $order_detail = OrderDetail::with(['configuration_summary', 'distributor'])->find($request->id);
 
         return view('orders.detail')->with(['order_detail'=>$order_detail]); 
     }

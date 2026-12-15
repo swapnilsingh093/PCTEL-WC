@@ -23,6 +23,10 @@
                                         <th>User name</th>
                                         <th>Email</th>
                                         <th>Phone</th>
+                                        <th>Distributor</th>
+                                        <th>Distributor Price</th>
+                                        <th>Distributor Margin (34%)</th>
+                                        <th>Cable Price</th>
                                         <th>Status</th>
                                         <th>Actions</th>
                                     </tr>
@@ -35,6 +39,10 @@
                                             <td>{{ $order->first_name?? ''}} {{ $order->last_name  ?? ''}}</td>
                                             <td>{{ $order->user_email ?? ''}}</td>
                                             <td>{{ $order->phone_number ?? ''}}</td>
+                                            <td>{{ $order->distributor->name ?? '-' }}</td>
+                                            <td>${{ $order->distributor_price }}</td>
+                                            <td>${{ $order->distributor_margin }}</td>
+                                            <td>${{ $order->cable_price }}</td>
                                             <td>Success</td>
                                             <td class="d-flex justify-content-around">
                                                 <a class="btn btn-info btn-sm"

@@ -27,6 +27,7 @@
                                             <th>Email</th>
                                             <th>Phone</th>
                                             <th>Company</th>
+                                            <th>Distributor</th>
                                              <th>Date</th>
                                         </tr>
                                     </thead>
@@ -37,6 +38,7 @@
                                             <td>{{ $order_detail->user_email ?? ''}}</td>
                                             <td>{{ $order_detail->phone_number ?? ''}}</td>
                                              <td>{{ $order_detail->company_name ?? ''}}</td>
+                                             <td>{{ $order_detail->distributor ? $order_detail->distributor->name . ' (' . $order_detail->distributor->email . ')' : '-' }}</td>
                                              <td>{{ $order_detail->created_at ?? ''}}</td>
                                         </tr>
                                     </tbody>
@@ -51,7 +53,9 @@
                                             <th>Connector Right</th>
                                             <th>Cable Length</th>
                                             <th>Quantity</th>
-                                            <th>Price</th>
+                                            <th>Distributor Price</th>
+                                            <th>Distributor Margin (34%)</th>
+                                            <th>Cable Price (Customer Price)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -70,7 +74,9 @@
 											 </td>
                                              <td>{{ $order_detail->configuration_summary->cable_length ?? '-' }} {{$order_detail->configuration_summary->measurement_unit ?? '-'}}</td>
                                             <td>{{ $order_detail->configuration_summary->product_qty ?? '-' }}</td>
-                                             <td>${{ $order_detail->configuration_summary->price }}</td>
+                                            <td>${{ $order_detail->distributor_price }}</td>
+                                            <td>${{ $order_detail->distributor_margin }}</td>
+                                            <td>${{ $order_detail->cable_price }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

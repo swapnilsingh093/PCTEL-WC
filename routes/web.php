@@ -9,6 +9,7 @@ use App\Http\Controllers\CableController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\ConnectorController;
 use App\Http\Controllers\HeatShrinkController;
+use App\Http\Controllers\DistributorController;
 use App\Http\Controllers\CostMultiplier;
 use App\Http\Controllers\LogsController;
 
@@ -59,6 +60,16 @@ Route::group(['prefix' => 'admin','middleware' => ['role:admin','disablepreventb
         Route::get('/edit/{id}', [HeatShrinkController::class, 'edit'])->name('heat_shrink.edit');
         Route::post('/update', [HeatShrinkController::class, 'update'])->name('heat_shrink.update');
         Route::delete('/delete/{id}', [HeatShrinkController::class, 'destroy'])->name('heat_shrink.destroy');
+    });
+
+    Route::group(['prefix' => 'distributors'], function () {
+        Route::get('/', [DistributorController::class, 'index'])->name('distributors.index');
+        Route::get('/create', [DistributorController::class, 'create'])->name('distributors.create');
+        Route::post('/store', [DistributorController::class, 'store'])->name('distributors.store');
+        Route::get('/edit/{id}', [DistributorController::class, 'edit'])->name('distributors.edit');
+        Route::post('/update', [DistributorController::class, 'update'])->name('distributors.update');
+        Route::post('/{id}/toggle', [DistributorController::class, 'toggle'])->name('distributors.toggle');
+        Route::delete('/delete/{id}', [DistributorController::class, 'destroy'])->name('distributors.destroy');
     });
 
     Route::group(['prefix' => 'series'],function(){

@@ -11,7 +11,9 @@ use App\Models\CableType;
 use App\Models\Series;
 use App\Models\Connector;
 use App\Models\ConfigurationSummary;
+use App\Models\Distributor;
 use App\Models\OrderDetail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use DateTime;
 use Illuminate\Support\Facades\DB;
@@ -212,7 +214,8 @@ class HomeController extends Controller
 
         // dd($total_price, $total_price*$product_qty);
         $total_price = (number_format($total_price * $product_qty, 2, '.', ''));
-        
+        $pricing = ConfigurationSummary::pricingBreakdown($total_price);
+
         $config_summary = ConfigurationSummary::create([
             'unique_id' => uniqid(),
             'part_number' => $part_number,
@@ -224,7 +227,9 @@ class HomeController extends Controller
             'cable_length' => $cable_length,
             'measurement_unit' => 'ft',
             'product_qty' => $product_qty,
-            'price' => $total_price,
+            'price' => $pricing['distributor_price'],
+            'distributor_margin' => $pricing['distributor_margin'],
+            'cable_price' => $pricing['cable_price'],
             'cable_raw_length' => $cable_raw_length,
         ]);
 
@@ -348,45 +353,73 @@ class HomeController extends Controller
 
         return redirect()->route('config.summary',['id' => $config_summary->unique_id]);
     }
-    public function configSummary(Request $request,$id)
+    public function configSummary(Request $request, $id)
     {
-        $config_summary = ConfigurationSummary::where('unique_id',$id)->first();
-        return view('config-summary',compact('config_summary'));
+        $config_summary = ConfigurationSummary::where('unique_id', $id)->firstOrFail();
+        $distributors = Distributor::where('is_enabled', true)->orderBy('name')->get();
+
+        return view('config-summary', compact('config_summary', 'distributors'));
     }
-   public function userSubmitOrder(Request $request)
+
+    public function userSubmitOrder(Request $request)
     {
+        $config_summary = ConfigurationSummary::where('unique_id', $request->config_summary_id)->firstOrFail();
+
+        $hasEnabledDistributors = Distributor::where('is_enabled', true)->exists();
+        $distributor = null;
+
+        if ($request->filled('distributor_id')) {
+            $distributor = Distributor::where('is_enabled', true)->find($request->distributor_id);
+            if (! $distributor) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['distributor_id' => 'Please select a valid distributor.']);
+            }
+        } elseif ($hasEnabledDistributors) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['distributor_id' => 'Please select a distributor before submitting an order.']);
+        }
+
         try {
-			$MAIL_FROM_ADDRESS = env('MAIL_FROM_ADDRESS') ?? 'no.reply@pctel.com';
-			$MAIL_FROM_NAME = env('MAIL_FROM_NAME') ?? 'pctel.com';
-			$MAIL_TO_ADDRESS = env('MAIL_TO_ADDRESS') ?? 'aditya.shah@pctel.com';
-			//$MAIL_TO_ADDRESS = 'manish.k@yopmail.com';
-			$APP_ENV = env('APP_ENV') ?? 'dev';
-			
-            $config_summary = ConfigurationSummary::where('unique_id', $request->config_summary_id)->first();
-			
+            $MAIL_FROM_ADDRESS = env('MAIL_FROM_ADDRESS') ?? 'no.reply@pctel.com';
+            $MAIL_FROM_NAME = env('MAIL_FROM_NAME') ?? 'pctel.com';
+            $MAIL_TO_ADDRESS = $distributor
+                ? $distributor->email
+                : (env('MAIL_TO_ADDRESS') ?? 'aditya.shah@pctel.com');
+            $APP_ENV = env('APP_ENV') ?? 'dev';
+
             //store the order detail into the database
             $orderDetail = OrderDetail::create([
-                'id' => $request->id,
-                "first_name" => $request->first_name,
-                "last_name" => $request->last_name,
-                "company_name" => $request->company_name,
-                "user_email" => $request->user_email,
-                "phone_number" => $request->phone_number,
-                'configuration_summary_id' => $config_summary->id
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'company_name' => $request->company_name,
+                'user_email' => $request->user_email,
+                'phone_number' => $request->phone_number,
+                'configuration_summary_id' => $config_summary->id,
+                'distributor_id' => $distributor?->id,
+                'distributor_price' => $config_summary->distributor_price,
+                'distributor_margin' => $config_summary->distributor_margin,
+                'cable_price' => $config_summary->cable_price,
             ]);
+
+            $orderDetail->load('distributor', 'configuration_summary');
+
             $input = $orderDetail->created_at;
             $date = new DateTime($input);
             $formatted_date = $date->format('M j, Y, g:i A');
             //send mail with full configuration
             Mail::send('email.order-detail', ['orderDetail' => $orderDetail, 'formatted_date' => $formatted_date], function ($message) use ($orderDetail, $MAIL_FROM_ADDRESS, $MAIL_FROM_NAME, $MAIL_TO_ADDRESS, $APP_ENV) {
-                $message->from($MAIL_FROM_ADDRESS, env('MAIL_FROM_NAME')) 
+                $message->from($MAIL_FROM_ADDRESS, $MAIL_FROM_NAME)
                     ->replyTo($orderDetail['user_email'], $orderDetail['first_name'])
                     ->to($MAIL_TO_ADDRESS)
-                    ->subject("Cable Configuration Details (" . $APP_ENV . ")");
+                    ->subject('Cable Configuration Details (' . $APP_ENV . ')');
             });
-            return redirect()->route('user.thank_you');
 
-        } catch (\Exception $err) {
+            return redirect()->route('user.thank_you');
+        } catch (\Throwable $err) {
+            Log::error('Order submission email failed: ' . $err->getMessage());
+
             return redirect()->route('user.thank_you');
         }
     }

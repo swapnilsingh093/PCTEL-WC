@@ -15,7 +15,7 @@
 
         <!-- Body -->
         <div style="padding:30px 20px; color:#333333; font-size:16px; line-height:1.6;">
-            <p>Hello Admin,</p>
+            <p>Hello {{ $orderDetail->distributor ? $orderDetail->distributor->name : 'Admin' }},</p>
             <p>A new cable configuration has been submitted using the <strong>PCTEL Cable Configurator</strong>. Below
                 are the details:</p>
 
@@ -48,6 +48,12 @@
                     <td style="font-weight:bold; width:40%; padding:10px;">Order ID</td>
                     <td style="padding:10px;">PCT-000000{{ $orderDetail->id }}</td>
                 </tr>
+                @if ($orderDetail->distributor)
+                <tr>
+                    <td style="font-weight:bold; width:40%; padding:10px;">Distributor</td>
+                    <td style="padding:10px;">{{ $orderDetail->distributor->name }} ({{ $orderDetail->distributor->email }})</td>
+                </tr>
+                @endif
                 <tr style="background-color:#f0f0f0;">
                     <td style="font-weight:bold; width:40%; padding:10px;">Part number</td>
                     <td style="padding:10px;">{{ $orderDetail->configuration_summary->part_number }}</td>
@@ -75,9 +81,17 @@
                     <td style="font-weight:bold; padding:10px;">Quantity</td>
                     <td style="padding:10px;">{{ $orderDetail->configuration_summary->product_qty }}</td>
                 </tr>
+                <tr style="background-color:#f0f0f0;">
+                  <td style="font-weight:bold; padding:10px;">Distributor Price</td>
+                  <td style="padding:10px;">${{ $orderDetail->distributor_price }}</td>
+                </tr>
                 <tr>
-                  <td style="font-weight:bold; padding:10px;">Total Price</td>
-                  <td style="padding:10px;">${{$orderDetail->configuration_summary->price}}</td>
+                  <td style="font-weight:bold; padding:10px;">Distributor Margin</td>
+                  <td style="padding:10px;">${{ $orderDetail->distributor_margin }} (34% of the cable price)</td>
+                </tr>
+                <tr style="background-color:#f0f0f0;">
+                  <td style="font-weight:bold; padding:10px;">Cable Price (Customer Price)</td>
+                  <td style="padding:10px;">${{ $orderDetail->cable_price }}</td>
                 </tr>
             </table>
 

@@ -26,6 +26,12 @@
                         Connectors Management
                     </a>
                 </div>
+                <div id="distributor_management" class="admin_menu">
+                    <a class="nav-link" href="{{ route('distributors.index') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                        Distributor Management
+                    </a>
+                </div>
                 <div id="connector_management" class="admin_menu">
                     <a class="nav-link" href="{{ route('cost_multiplier.index') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>

@@ -9,9 +9,91 @@ class ConfigurationSummary extends Model
 {
     use HasFactory;
 
+    public const DISTRIBUTOR_MARGIN_RATE = 0.34;
+
     protected $table = 'configuration_summaries';
 
-    protected $fillable = ['unique_id','part_number','series_left_id','connector_left_id','cable_type_id','cable_id','series_right_id','connector_right_id','cable_length','measurement_unit','product_qty','price','cable_raw_length'];
+    protected $fillable = [
+        'unique_id',
+        'part_number',
+        'series_left_id',
+        'connector_left_id',
+        'cable_type_id',
+        'cable_id',
+        'series_right_id',
+        'connector_right_id',
+        'cable_length',
+        'measurement_unit',
+        'product_qty',
+        'price',
+        'distributor_margin',
+        'cable_price',
+        'cable_raw_length',
+    ];
+
+    /**
+     * Keep stored margin and customer cable price in sync with the base final cost.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $summary): void {
+            if ($summary->price !== null && $summary->price !== '') {
+                $pricing = self::pricingBreakdown($summary->price);
+                $summary->distributor_margin = $pricing['distributor_margin'];
+                $summary->cable_price = $pricing['cable_price'];
+            }
+        });
+    }
+
+    /**
+     * Compute distributor price, distributor margin, and customer cable price from the base final cost.
+     *
+     * @return array{distributor_price: string, distributor_margin: string, cable_price: string}
+     */
+    public static function pricingBreakdown(float|string $basePrice): array
+    {
+        $distributorPrice = round((float) $basePrice, 2);
+        $cablePrice = round($distributorPrice / (1 - self::DISTRIBUTOR_MARGIN_RATE), 2);
+        $distributorMargin = round($cablePrice - $distributorPrice, 2);
+
+        return [
+            'distributor_price' => number_format($distributorPrice, 2, '.', ''),
+            'distributor_margin' => number_format($distributorMargin, 2, '.', ''),
+            'cable_price' => number_format($cablePrice, 2, '.', ''),
+        ];
+    }
+
+    /**
+     * Get the formatted distributor price (the base final cost).
+     */
+    public function getDistributorPriceAttribute(): string
+    {
+        return number_format((float) $this->price, 2, '.', '');
+    }
+
+    /**
+     * Get the customer-facing cable price including the 34% distributor margin.
+     */
+    public function getCablePriceAttribute(mixed $value = null): string
+    {
+        if ($value !== null && $value !== '') {
+            return number_format((float) $value, 2, '.', '');
+        }
+
+        return self::pricingBreakdown($this->price)['cable_price'];
+    }
+
+    /**
+     * Get the distributor margin amount derived from cable price minus distributor price.
+     */
+    public function getDistributorMarginAttribute(mixed $value = null): string
+    {
+        if ($value !== null && $value !== '') {
+            return number_format((float) $value, 2, '.', '');
+        }
+
+        return self::pricingBreakdown($this->price)['distributor_margin'];
+    }
 
     public function left_series(){
         return $this->belongsTo(Series::class,'series_left_id');
