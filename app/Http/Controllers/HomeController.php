@@ -403,17 +403,22 @@ class HomeController extends Controller
                 'cable_price' => $config_summary->cable_price,
             ]);
 
-            $orderDetail->load('distributor', 'configuration_summary');
+            $orderDetail->load(
+                'distributor',
+                'configuration_summary.cableType',
+                'configuration_summary.left_connector.cableTypes',
+                'configuration_summary.right_connector.cableTypes'
+            );
 
             $input = $orderDetail->created_at;
             $date = new DateTime($input);
             $formatted_date = $date->format('M j, Y, g:i A');
             //send mail with full configuration
-            Mail::send('email.order-detail', ['orderDetail' => $orderDetail, 'formatted_date' => $formatted_date], function ($message) use ($orderDetail, $MAIL_FROM_ADDRESS, $MAIL_FROM_NAME, $MAIL_TO_ADDRESS, $APP_ENV) {
+            Mail::send('email.order-detail', ['orderDetail' => $orderDetail, 'formatted_date' => $formatted_date], function ($message) use ($orderDetail, $MAIL_FROM_ADDRESS, $MAIL_FROM_NAME, $MAIL_TO_ADDRESS) {
                 $message->from($MAIL_FROM_ADDRESS, $MAIL_FROM_NAME)
                     ->replyTo($orderDetail['user_email'], $orderDetail['first_name'])
                     ->to($MAIL_TO_ADDRESS)
-                    ->subject('Cable Configuration Details (' . $APP_ENV . ')');
+                    ->subject('PCTEL Cable Configurator Order # ' . $orderDetail->formatted_order_number);
             });
 
             return redirect()->route('user.thank_you');
