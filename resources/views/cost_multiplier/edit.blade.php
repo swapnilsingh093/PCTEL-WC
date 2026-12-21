@@ -31,12 +31,19 @@
                             @method('POST')
                             <!-- Name -->
                             <div class="mb-3">
-                                <label for="part" class="form-label">{{ $cost_multiplier->name }}</label>
+                                <label for="cost_multiplier" class="form-label">{{ $cost_multiplier->name }}</label>
                                 <input type="hidden" name="id" value="{{ request()->id }}">
-                                <input id="cost_multiplier" type="text" class="form-control @error('cost_multiplier') is-invalid @enderror"
-                                    name="value" value="{{ $cost_multiplier->value }}" 
+                                <input id="cost_multiplier" type="number" step="any"
+                                    @if ($cost_multiplier->key === 'distributor_margin') min="0" max="99.99" @endif
+                                    class="form-control @error('value') is-invalid @enderror"
+                                    name="value" value="{{ old('value', $cost_multiplier->value) }}" 
                                     required>
-                                @error('cost_multiplier')
+                                @if ($cost_multiplier->key === 'distributor_margin')
+                                    <small class="form-text text-muted">
+                                        Enter percentage (0 to 99.99), e.g. 34 for 34%. List Price = Distributor Price / (1 - Margin%).
+                                    </small>
+                                @endif
+                                @error('value')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
@@ -44,10 +51,15 @@
                                 
                                 @if ($cost_multiplier->key == 'labor_overhead_rate')    
                                     <br>
-                                    <label for="part" class="form-label">Multiplication Value</label>
-                                    <input id="cost_multiplier" type="text" class="form-control @error('cost_multiplier') is-invalid @enderror"
-                                        name="multiplier" value="{{ $cost_multiplier->multiplier }}" 
+                                    <label for="cost_multiplier_factor" class="form-label">Multiplication Value</label>
+                                    <input id="cost_multiplier_factor" type="number" step="any" class="form-control @error('multiplier') is-invalid @enderror"
+                                        name="multiplier" value="{{ old('multiplier', $cost_multiplier->multiplier) }}" 
                                     required>
+                                    @error('multiplier')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
                                 @endif
 
                             </div>
@@ -70,13 +82,23 @@
         $(document).ready(function() {
             $("#cablesForm").validate({
                 rules: {
-                    cost_multiplier: {
-                        required: true
+                    value: {
+                        required: true,
+                        number: true
+                    },
+                    multiplier: {
+                        required: true,
+                        number: true
                     }
                 },
                 messages: {
-                    cost_multiplier: {
-                        required: "Please provide cost multiplier."
+                    value: {
+                        required: "Please provide a value.",
+                        number: "Please enter a valid number."
+                    },
+                    multiplier: {
+                        required: "Please provide a multiplication value.",
+                        number: "Please enter a valid number."
                     }
                 },
                 errorElement: "div",

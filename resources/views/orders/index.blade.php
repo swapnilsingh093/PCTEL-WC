@@ -25,7 +25,7 @@
                                         <th>Phone</th>
                                         <th>Distributor</th>
                                         <th>Distributor Price</th>
-                                        <th>Distributor Margin (34%)</th>
+                                        <th>Distributor Margin</th>
                                         <th>Cable Price</th>
                                         <th>Status</th>
                                         <th>Actions</th>

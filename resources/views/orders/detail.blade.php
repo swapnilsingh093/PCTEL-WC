@@ -54,7 +54,7 @@
                                             <th>Cable Length</th>
                                             <th>Quantity</th>
                                             <th>Distributor Price</th>
-                                            <th>Distributor Margin (34%)</th>
+                                            <th>Distributor Margin</th>
                                             <th>Cable Price (Customer Price)</th>
                                         </tr>
                                     </thead>

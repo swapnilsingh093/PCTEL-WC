@@ -46,14 +46,48 @@ class ConfigurationSummary extends Model
     }
 
     /**
+     * Resolve the active distributor margin rate (0..1) from Cost Management, falling back to 34%.
+     */
+    public static function distributorMarginRate(): float
+    {
+        try {
+            $rawValue = ExtOhCostMulitplier::where('key', 'distributor_margin')->value('value');
+        } catch (\Throwable) {
+            return self::DISTRIBUTOR_MARGIN_RATE;
+        }
+
+        if ($rawValue !== null && $rawValue !== '' && is_numeric($rawValue)) {
+            $percent = (float) $rawValue;
+            if ($percent >= 0 && $percent < 100) {
+                return round($percent / 100, 6);
+            }
+        }
+
+        return self::DISTRIBUTOR_MARGIN_RATE;
+    }
+
+    /**
+     * Return the active distributor margin as a percentage (e.g. 34.0).
+     */
+    public static function distributorMarginPercent(): float
+    {
+        return round(self::distributorMarginRate() * 100, 2);
+    }
+
+    /**
      * Compute distributor price, distributor margin, and customer cable price from the base final cost.
      *
      * @return array{distributor_price: string, distributor_margin: string, cable_price: string}
      */
-    public static function pricingBreakdown(float|string $basePrice): array
+    public static function pricingBreakdown(float|string $basePrice, ?float $marginRate = null): array
     {
+        $rate = $marginRate ?? self::distributorMarginRate();
+        if ($rate < 0 || $rate >= 1) {
+            $rate = self::DISTRIBUTOR_MARGIN_RATE;
+        }
+
         $distributorPrice = round((float) $basePrice, 2);
-        $cablePrice = round($distributorPrice / (1 - self::DISTRIBUTOR_MARGIN_RATE), 2);
+        $cablePrice = round($distributorPrice / (1 - $rate), 2);
         $distributorMargin = round($cablePrice - $distributorPrice, 2);
 
         return [

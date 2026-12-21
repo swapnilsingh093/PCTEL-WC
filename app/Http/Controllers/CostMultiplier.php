@@ -16,15 +16,28 @@ class CostMultiplier extends Controller
         return view('cost_multiplier.edit')->with(['cost_multiplier' => $cost_multiplier]);
     }
     public function update(Request $request){
-        $data = $request->all();
-        $multiplier = $request->multiplier ?? null;
-        
-        ExtOhCostMulitplier::find($request->id)->update([
-            'value' => $request->value,
-            'multiplier' => $multiplier
-        ]);  
+        $costMultiplier = ExtOhCostMulitplier::findOrFail($request->id);
 
-        return redirect()->route('cost_multiplier.index');
+        $rules = [
+            'value' => $costMultiplier->key === 'distributor_margin'
+                ? ['required', 'numeric', 'min:0', 'lt:100']
+                : ['required', 'numeric'],
+        ];
+
+        if ($costMultiplier->key === 'labor_overhead_rate') {
+            $rules['multiplier'] = ['required', 'numeric'];
+        }
+
+        $validated = $request->validate($rules);
+
+        $costMultiplier->update([
+            'value' => $validated['value'],
+            'multiplier' => $validated['multiplier'] ?? null,
+        ]);
+
+        return redirect()->route('cost_multiplier.index')
+            ->with('message', $costMultiplier->name . ' updated successfully.')
+            ->with('message_type', 'success');
     }
     public function stripping_index(Request $request){ 
         $strippings = \DB::table('strippings')->get();
