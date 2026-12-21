@@ -122,6 +122,7 @@
                             </div>
                             <div class="col-md-8 d-flex align-items-center last_config">
                                 <div class="price d-flex align-items-center">
+                                    <label for="product_qty" class="order-qty-label" style="margin: 0; font-weight: 600; font-size: 16px; color: #1f2937; white-space: nowrap;">Order Quantity</label>
                                     <span id="product_qty_error" class="error" style="display:none"></span>
                                     <div class="qty-input">
                                         <button id="minus_qty" class="qty-count qty-count--minus" data-action="minus"

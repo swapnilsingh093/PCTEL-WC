@@ -67,7 +67,7 @@
                     <div class="col-md-4">
                         <div class="part-box text-center">
                             <div class="part-title">
-                                <span>Quantity</span>
+                                <span>Order Quantity</span>
                             </div>
                             <p>{{ $config_summary->product_qty }}</p>
                         </div>
