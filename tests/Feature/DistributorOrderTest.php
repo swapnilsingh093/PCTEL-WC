@@ -116,15 +116,17 @@ class DistributorOrderTest extends TestCase
         $sentEmail = $messages[0]->getOriginalMessage();
         $toAddresses = array_map(fn ($addr) => $addr->getAddress(), $sentEmail->getTo());
         $this->assertSame(['orders-digikey@example.com'], $toAddresses);
+        $this->assertSame('PCTEL Cable Configurator Order # ' . $order->formatted_order_number, $sentEmail->getSubject());
 
         $htmlBody = $sentEmail->getHtmlBody();
-        $this->assertStringContainsString('Hello DigiKey Test,', $htmlBody);
-        $this->assertStringContainsString('Distributor Price', $htmlBody);
-        $this->assertStringContainsString('$100.00', $htmlBody);
-        $this->assertStringContainsString('Distributor Margin', $htmlBody);
-        $this->assertStringContainsString('$51.52 (34% of the cable price)', $htmlBody);
-        $this->assertStringContainsString('Cable Price (Customer Price)', $htmlBody);
+        $this->assertStringContainsString('PCTEL Cable Configuration Order Details', $htmlBody);
+        $this->assertStringContainsString($order->formatted_order_number, $htmlBody);
+        $this->assertStringContainsString('PO Part #:', $htmlBody);
+        $this->assertStringContainsString('Order Quantity:', $htmlBody);
+        $this->assertStringContainsString('List Price:', $htmlBody);
+        $this->assertStringContainsString('Order Total:', $htmlBody);
         $this->assertStringContainsString('$151.52', $htmlBody);
+        $this->assertStringContainsString('pctel-logo.png', $htmlBody);
     }
 
     public function test_config_summary_displays_only_cable_price_with_distributor_margin(): void
