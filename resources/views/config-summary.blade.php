@@ -1,57 +1,17 @@
 @extends('layouts.app')
 @section('content')
     <div class="main-wrapper">
-        <section class="antenna-content config-product define_float">
+        <section class="antenna-content config-product define_float summary-main-section">
             <div class="container">
                 <div class="row">
                     <h2>PCTEL Cable Configuration Summary</h2>
                 </div>
-                <div class="row config-product-details">
-                    <div class="pro-details-cont">
-                          <div class="images-section">
-                            <div class="cable-images">
-                                <img src={{ asset('public/images/cables/' . $config_summary->cableType->image) }}
-                                    alt="">
-                            </div>
-                            <div class="cable-connector">
-                                <input type="hidden" id="connector_right_exist"
-                                    value="{{ $config_summary->connector_right_id }}">
-                                <img id="left_connector_img" src={{ asset('public/images/connectors/' . $config_summary->left_connector->cableTypes->where('id', $config_summary->cable_type_id)->first()->pivot->connector_part_image) }}
-                                    alt="">
-                                @if ($config_summary->connector_right_id)
-                                    <img src={{ asset('public/images/connectors/' . $config_summary->right_connector->cableTypes->where('id', $config_summary->cable_type_id)->first()->pivot->connector_part_image) }}
-                                        alt="">
-                                @endif
-                            </div>
-                        </div>
-                        <ul>
-                            @if ($config_summary->cableType)
-                                <li><i class="fa-solid fa-caret-right"></i><strong>Cable:</strong>
-                                    {{ $config_summary->cableType->name }}</li>
-                            @endif
-                            <hr>
-                            @if ($config_summary->left_connector)
-                                <li><i class="fa-solid fa-caret-right"></i><strong>Connector 1:</strong>
-                                    {{ $config_summary->left_connector->name }}</li>
-                            @endif
-                            <hr>
-                            </hr>
-                            <li><i class="fa-solid fa-caret-right"></i><strong>Connector 2:
-                                </strong>{{ $config_summary->right_connector ? $config_summary->right_connector->name : 'No Connector' }}
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
 
-        <section class="part-configuration">
-            <div class="container">
-                <div class="row">
+                <div class="row summary-top-boxes">
                     <div class="col-md-4">
                         <div class="part-box text-center">
                             <div class="part-title">
-                                <span>Part Number </span>
+                                <span>Part Number</span>
                             </div>
                             <p>{{ $config_summary->part_number }}</p>
                         </div>
@@ -59,18 +19,68 @@
                     <div class="col-md-4">
                         <div class="part-box text-center">
                             <div class="part-title">
-                                <span>Cable Length </span>
+                                <span>List Price</span>
                             </div>
-                            <p>{{ $config_summary->cable_raw_length }}</p>
+                            <p>${{ $config_summary->unit_list_price }}</p>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="part-box text-center">
-                            <div class="part-title">
-                                <span>Order Quantity</span>
+                </div>
+
+                <div class="row">
+                    <h4 class="cable-assembly-heading">Cable Assembly Details:</h4>
+                </div>
+
+                <div class="row config-product-details">
+                    <div class="pro-details-cont">
+                        <div class="images-section">
+                            <div class="cable-images">
+                                @if ($config_summary->cableType?->image)
+                                    <img src="{{ asset('public/images/cables/' . $config_summary->cableType->image) }}"
+                                        alt="{{ $config_summary->cableType->name }}">
+                                @endif
                             </div>
-                            <p>{{ $config_summary->product_qty }}</p>
+                            <div class="cable-connector">
+                                <input type="hidden" id="connector_right_exist"
+                                    value="{{ $config_summary->connector_right_id }}">
+                                @php
+                                    $leftConnectorImg = $config_summary->left_connector
+                                        ? $config_summary->left_connector->cableTypes->where('id', $config_summary->cable_type_id)->first()?->pivot?->connector_part_image
+                                        : null;
+                                    $rightConnectorImg = $config_summary->right_connector
+                                        ? $config_summary->right_connector->cableTypes->where('id', $config_summary->cable_type_id)->first()?->pivot?->connector_part_image
+                                        : null;
+                                    $cableLengthText = $config_summary->cable_raw_length
+                                        ?: trim(($config_summary->cable_length ?? '') . ' ' . ($config_summary->measurement_unit ?? ''));
+                                @endphp
+                                @if ($leftConnectorImg)
+                                    <img id="left_connector_img"
+                                        src="{{ asset('public/images/connectors/' . $leftConnectorImg) }}"
+                                        alt="{{ $config_summary->left_connector->name }}">
+                                @endif
+                                @if ($config_summary->connector_right_id && $rightConnectorImg)
+                                    <img src="{{ asset('public/images/connectors/' . $rightConnectorImg) }}"
+                                        alt="{{ $config_summary->right_connector->name }}">
+                                @endif
+                            </div>
                         </div>
+                        <ul>
+                            @if ($config_summary->cableType)
+                                <li><i class="fa-solid fa-caret-right"></i><strong>Cable:</strong>
+                                    {{ $config_summary->cableType->name }}</li>
+                                <hr>
+                            @endif
+                            @if ($config_summary->left_connector)
+                                <li><i class="fa-solid fa-caret-right"></i><strong>Connector 1:</strong>
+                                    {{ $config_summary->left_connector->name }}</li>
+                                <hr>
+                            @endif
+                            <li><i class="fa-solid fa-caret-right"></i><strong>Connector 2:
+                                </strong>{{ $config_summary->right_connector ? $config_summary->right_connector->name : 'No Connector' }}
+                            </li>
+                            <hr>
+                            <li><i class="fa-solid fa-caret-right"></i><strong>Cable Length:</strong>
+                                {{ $cableLengthText }}</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -80,7 +90,8 @@
             <div class="container">
                 <div class="row">
                     <div class="cost-text text-center">
-                        <h3>Total Price: ${{ $config_summary->cable_price }}</h3>
+                        <div class="order-quantity-summary">Order Quantity: {{ $config_summary->product_qty }}</div>
+                        <h3>Order Total: ${{ $config_summary->cable_price }}</h3>
                         <p>Please click "Submit An Order To Begin" to request more information from PCTEL or begin an order
                             for this custom cable.</p>
 
@@ -198,6 +209,33 @@
 @endsection
 @section('script')
     <style>
+        .summary-main-section {
+            padding-bottom: 32px !important;
+        }
+        .summary-top-boxes {
+            margin-bottom: 28px;
+        }
+        .summary-top-boxes .part-box p {
+            font-size: 16px;
+            color: #4b5563;
+            font-weight: 600;
+        }
+        .cable-assembly-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000000;
+            margin: 0 0 14px 0;
+        }
+        .pro-details-cont ul hr {
+            margin: 10px 0;
+        }
+        .order-quantity-summary {
+            font-size: 22px;
+            font-weight: 400;
+            color: #000000;
+            margin: 0 0 6px 0;
+            line-height: 1.35;
+        }
         .distributor-selector-wrapper {
             margin: 22px auto 24px;
             max-width: 820px;

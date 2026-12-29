@@ -106,6 +106,17 @@ class ConfigurationSummary extends Model
     }
 
     /**
+     * Calculate the per-unit list price from the customer-facing cable price and quantity.
+     */
+    public function getUnitListPriceAttribute(): string
+    {
+        $qty = max(1, (int) ($this->product_qty ?? 1));
+        $unitPrice = round(((float) $this->cable_price) / $qty, 2);
+
+        return number_format($unitPrice, 2, '.', '');
+    }
+
+    /**
      * Get the customer-facing cable price including the 34% distributor margin.
      */
     public function getCablePriceAttribute(mixed $value = null): string

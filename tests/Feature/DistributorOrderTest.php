@@ -145,7 +145,12 @@ class DistributorOrderTest extends TestCase
         $response = $this->get(route('config.summary', ['id' => $summary->unique_id]));
 
         $response->assertStatus(200);
-        $response->assertSee('Total Price: $151.52');
+        $response->assertSee('Part Number');
+        $response->assertSee('List Price');
+        $response->assertSee('Cable Assembly Details:');
+        $response->assertSee('Cable Length:');
+        $response->assertSee('Order Quantity: ' . $summary->product_qty);
+        $response->assertSee('Order Total: $151.52');
         $response->assertDontSee('$100.00');
         $response->assertDontSee('$51.52');
     }
