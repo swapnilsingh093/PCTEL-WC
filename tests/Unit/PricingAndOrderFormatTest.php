@@ -25,6 +25,11 @@ class PricingAndOrderFormatTest extends TestCase
         $this->assertSame('100.00', $customPricing['distributor_price']);
         $this->assertSame('25.00', $customPricing['distributor_margin']);
         $this->assertSame('125.00', $customPricing['cable_price']);
+
+        $multiQtyPricing = ConfigurationSummary::pricingBreakdown('284.95', 0.34, 5);
+        $this->assertSame('284.95', $multiQtyPricing['distributor_price']);
+        $this->assertSame('146.80', $multiQtyPricing['distributor_margin']);
+        $this->assertSame('431.75', $multiQtyPricing['cable_price']);
     }
 
     public function test_order_detail_formats_order_number_and_unit_list_price(): void

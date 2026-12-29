@@ -38,7 +38,7 @@ class ConfigurationSummary extends Model
     {
         static::saving(function (self $summary): void {
             if ($summary->price !== null && $summary->price !== '') {
-                $pricing = self::pricingBreakdown($summary->price);
+                $pricing = self::pricingBreakdown($summary->price, null, $summary->product_qty);
                 $summary->distributor_margin = $pricing['distributor_margin'];
                 $summary->cable_price = $pricing['cable_price'];
             }
@@ -79,15 +79,28 @@ class ConfigurationSummary extends Model
      *
      * @return array{distributor_price: string, distributor_margin: string, cable_price: string}
      */
-    public static function pricingBreakdown(float|string $basePrice, ?float $marginRate = null): array
-    {
+    public static function pricingBreakdown(
+        float|string $basePrice,
+        ?float $marginRate = null,
+        int|string|null $quantity = null
+    ): array {
         $rate = $marginRate ?? self::distributorMarginRate();
         if ($rate < 0 || $rate >= 1) {
             $rate = self::DISTRIBUTOR_MARGIN_RATE;
         }
 
+        $qty = max(1, (int) ($quantity ?? 1));
         $distributorPrice = round((float) $basePrice, 2);
-        $cablePrice = round($distributorPrice / (1 - $rate), 2);
+
+        if ($qty > 1) {
+            // Round unit list price first so Order Total always equals List Price * Order Quantity.
+            $unitDistributorPrice = round($distributorPrice / $qty, 2);
+            $unitCablePrice = round($unitDistributorPrice / (1 - $rate), 2);
+            $cablePrice = round($unitCablePrice * $qty, 2);
+        } else {
+            $cablePrice = round($distributorPrice / (1 - $rate), 2);
+        }
+
         $distributorMargin = round($cablePrice - $distributorPrice, 2);
 
         return [

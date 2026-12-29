@@ -209,12 +209,9 @@ class HomeController extends Controller
         // $margin_percent = 40;
         $margin_percent = $margin_percent_value->value;
 
-        // $total_price = round($total_cost / (1 - ($margin_percent / 100)),2);
-        $total_price = $total_cost / (1 - ($margin_percent / 100));
-
-        // dd($total_price, $total_price*$product_qty);
-        $total_price = (number_format($total_price * $product_qty, 2, '.', ''));
-        $pricing = ConfigurationSummary::pricingBreakdown($total_price);
+        $unit_distributor_price = round($total_cost / (1 - ($margin_percent / 100)), 2);
+        $total_price = number_format($unit_distributor_price * $product_qty, 2, '.', '');
+        $pricing = ConfigurationSummary::pricingBreakdown($total_price, null, $product_qty);
 
         $config_summary = ConfigurationSummary::create([
             'unique_id' => uniqid(),
